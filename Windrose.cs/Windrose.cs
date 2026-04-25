@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Diagnostics;
 using System.Text;
@@ -21,7 +21,7 @@ namespace WindowsGSM.Plugins
             description = "WindowsGSM plugin for supporting Windrose Dedicated Server",
             version = "1.0",
             url = "https://github.com/haws1290/WindowGSM.Windrose", // Github repository link (Best practice)
-            color = "#1E8449" // Color Hex
+            color = "#1E8459" // Color Hex
         };
 
         // - Standard Constructor and properties
@@ -42,11 +42,11 @@ namespace WindowsGSM.Plugins
 
         // - Game server default values
         public string ServerName = "Windrose";
-       // public string Defaultmap = "Level01_Main"; // Original (MapName)
+        public string Defaultmap = ""; // Original (MapName)
         public string Maxplayers = "10"; // WGSM reads this as string but originally it is number or int (MaxPlayers)
         public string Port = "7777"; // WGSM reads this as string but originally it is number or int
         public string QueryPort = "27015"; // WGSM reads this as string but originally it is number or int (SteamQueryPort)
-        public string Additional = "-log";
+        public string Additional = "";
 
 
         private Dictionary<string, string> configData = new Dictionary<string, string>();
@@ -61,30 +61,22 @@ namespace WindowsGSM.Plugins
         // - Start server function, return its Process to WindowsGSM
         public async Task<Process> Start()
         {
-            string shipExePath = Functions.ServerPath.GetServersServerFiles(_serverData.ServerID, StartPath);
-            if (!File.Exists(shipExePath))
+            string WRExePath = Functions.ServerPath.GetServersServerFiles(_serverData.ServerID, StartPath);
+            if (!File.Exists(WRExePath))
             {
-                Error = $"{Path.GetFileName(shipExePath)} not found ({shipExePath})";
+                Error = $"{Path.GetFileName(WRExePath)} not found ({WRExePath})";
                 return null;
             }
 
-            string param = $"{_serverData.ServerMap}";
-
-
-            param += $" -MULTIHOME={_serverData.ServerIP} ";
-            param += $" -SteamServerName=\"\"\"{_serverData.ServerName}\"\"\" ";
-            param += $" -MaxPlayers={_serverData.ServerMaxPlayer} ";
-            param += $" -Port={_serverData.ServerPort} ";
-            param += $" -QueryPort={_serverData.ServerQueryPort} ";
-            param += $" {_serverData.ServerParam}";
-
+            string param = $"-log";
+			
             // Prepare Process
             var p = new Process
             {
                 StartInfo =
                 {
                     WorkingDirectory = ServerPath.GetServersServerFiles(_serverData.ServerID),
-                    FileName = shipExePath,
+                    FileName = WRExePath,
                     Arguments = param.ToString(),
                     WindowStyle = ProcessWindowStyle.Hidden,
                     UseShellExecute = false
